@@ -575,6 +575,27 @@ elif menu == "📷 Scanned Check Redactor":
     
     # Cheque generator helper (Draw beautiful check directly in python)
     def generate_bank_check(payee_name, acc_num, amt, redact=False):
+        from PIL import ImageFont
+        
+        # Robust font loading mechanism with OS-independent fail-safe backups
+        def get_safe_font(size, bold=False):
+            font_list = ["arialbd.ttf" if bold else "arial.ttf", "courbd.ttf" if bold else "cour.ttf", "calibrib.ttf" if bold else "calibri.ttf"]
+            for f_name in font_list:
+                try:
+                    return ImageFont.truetype(f_name, size)
+                except IOError:
+                    continue
+            return ImageFont.load_default()
+
+        font_large = get_safe_font(22, bold=True)
+        font_medium = get_safe_font(13, bold=False)
+        font_medium_bold = get_safe_font(12, bold=True)
+        font_small = get_safe_font(10, bold=False)
+        font_header_sub = get_safe_font(9, bold=False)
+        font_amount = get_safe_font(14, bold=True)
+        font_signature = get_safe_font(14, bold=True)
+        font_micr = get_safe_font(12, bold=False)
+
         width, height = 750, 320
         img = Image.new("RGB", (width, height), "#e0f2f1")
         draw = ImageDraw.Draw(img)
@@ -584,46 +605,46 @@ elif menu == "📷 Scanned Check Redactor":
         draw.rectangle([(15, 15), (width-15, height-15)], outline="#d4af37", width=1)
         
         # Title bank
-        draw.text((30, 25), "BANK OF INDIA", fill="#004d40", font_size=24, font_weight="bold")
-        draw.text((30, 52), "DIGITAL AUDIT BRANCH - MUMBAI HEADQUARTERS", fill="#004d40", font_size=10)
-        draw.text((30, 65), "IFSC CODE: BKID0001924", fill="#004d40", font_size=9)
+        draw.text((30, 25), "BANK OF INDIA", fill="#004d40", font=font_large)
+        draw.text((30, 52), "DIGITAL AUDIT BRANCH - MUMBAI HEADQUARTERS", fill="#004d40", font=font_small)
+        draw.text((30, 65), "IFSC CODE: BKID0001924", fill="#004d40", font=font_header_sub)
         
         # Date Box
         draw.rectangle([(width-160, 25), (width-30, 50)], outline="#004d40", width=1)
-        draw.text((width-150, 30), "DATE: 31-05-2026", fill="#004d40", font_size=10)
+        draw.text((width-150, 30), "DATE: 31-05-2026", fill="#004d40", font=font_small)
         
         # Payee
-        draw.text((30, 110), "PAY TO THE ORDER OF: ", fill="#004d40", font_size=11)
+        draw.text((30, 110), "PAY TO THE ORDER OF: ", fill="#004d40", font=font_medium_bold)
         if redact:
             draw.rectangle([(195, 102), (450, 126)], fill="#000000") # redacted
         else:
-            draw.text((200, 106), payee_name, fill="#1a1a1a", font_size=16)
+            draw.text((200, 104), payee_name, fill="#1a1a1a", font=font_medium)
         draw.line([(190, 125), (width-180, 125)], fill="#004d40", width=1)
         
         # Rupees line
-        draw.text((30, 150), "RUPEES (IN WORDS): ", fill="#004d40", font_size=11)
-        draw.text((200, 146), "Seventy Five Thousand Only", fill="#555555", font_size=11)
+        draw.text((30, 150), "RUPEES (IN WORDS): ", fill="#004d40", font=font_medium_bold)
+        draw.text((200, 146), "Seventy Five Thousand Only", fill="#555555", font=font_medium)
         draw.line([(180, 165), (width-180, 165)], fill="#004d40", width=1)
         
         # Amount box
         draw.rectangle([(width-170, 125), (width-30, 165)], fill="#b2dfdb", outline="#004d40", width=2)
-        draw.text((width-160, 137), f"Rs. *{amt}*", fill="#004d40", font_size=14)
+        draw.text((width-160, 137), f"Rs. *{amt}*", fill="#004d40", font=font_amount)
         
         # Account Number
-        draw.text((30, 205), "ACCOUNT NO:", fill="#004d40", font_size=11)
+        draw.text((30, 205), "ACCOUNT NO:", fill="#004d40", font=font_medium_bold)
         draw.rectangle([(130, 198), (350, 222)], fill="#ffffff", outline="#004d40", width=1)
         if redact:
             draw.rectangle([(132, 200), (348, 220)], fill="#000000") # redacted
         else:
-            draw.text((140, 203), acc_num, fill="#1a1a1a", font_size=13)
+            draw.text((140, 202), acc_num, fill="#1a1a1a", font=font_medium)
         
         # Auth Signatory
         draw.line([(width-180, 240), (width-30, 240)], fill="#004d40", width=1)
-        draw.text((width-160, 245), "AUTHORISED SIGNATORY", fill="#004d40", font_size=9)
-        draw.text((width-140, 215), "Amit Verma", fill="#0000ff", font_size=14)
+        draw.text((width-160, 245), "AUTHORISED SIGNATORY", fill="#004d40", font=font_small)
+        draw.text((width-140, 215), "Amit Verma", fill="#0000ff", font=font_signature)
         
         # Cheque code footer
-        draw.text((width//2 - 100, 280), "⑈ 104532⑈  400015002⑆  003421⑈ 10", fill="#004d40", font_size=12)
+        draw.text((width//2 - 100, 280), "⑈ 104532⑈  400015002⑆  003421⑈ 10", fill="#004d40", font=font_micr)
         
         return img
 
