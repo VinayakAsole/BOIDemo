@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOI-Presidio Shield - Animated Presentation</title>
+    <style>
+        /* Google Fonts & Reset */
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;500;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at 50% 50%, rgb(15, 23, 42) 0%, rgb(9, 13, 26) 100%);
+            color: #e2e8f0;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Presentation Container */
+        .presentation-container {
+            position: relative;
+            width: 90vw;
+            height: 80vh;
+            max-width: 1100px;
+            max-height: 700px;
+            background: rgba(30, 41, 59, 0.45);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Progress Bar */
+        .progress-bar-container {
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.05);
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 10;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #c5a028 0%, #d4af37 100%);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+            transition: width 0.3s ease;
+        }
+
+        /* Slides Area */
+        .slides-viewport {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 50px 60px;
+            opacity: 0;
+            transform: translateX(50px);
+            pointer-events: none;
+            transition: opacity 0.6s cubic-bezier(0.25, 1, 0.5, 1), transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            z-index: 2;
+        }
+
+        /* Slide Titles */
+        .slide h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff 40%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        .slide h3 {
+            font-family: 'Outfit', sans-serif;
+            color: #d4af37;
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Content Elements Animations */
+        .slide.active .animate-fade-in {
+            animation: fadeInUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .slide.active .delay-1 { animation-delay: 0.2s; }
+        .slide.active .delay-2 { animation-delay: 0.4s; }
+        .slide.active .delay-3 { animation-delay: 0.6s; }
+        .slide.active .delay-4 { animation-delay: 0.8s; }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Slide 1: Welcome */
+        .welcome-layout {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .glowing-shield {
+            font-size: 5rem;
+            margin-bottom: 15px;
+            animation: shieldPulse 2s infinite ease-in-out;
+            filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.4));
+        }
+
+        @keyframes shieldPulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.4)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 25px rgba(212, 175, 55, 0.7)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 15px rgba(212, 175, 55, 0.4)); }
+        }
+
+        .main-subtitle {
+            font-size: 1.2rem;
+            color: #d4af37;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            font-weight: 700;
+            margin-top: 10px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .welcome-desc {
+            font-size: 1.1rem;
+            color: #94a3b8;
+            margin-top: 20px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        /* Slide grid cards style */
+        .grid-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .info-card {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .slide.active .info-card:hover {
+            border-color: rgba(212, 175, 55, 0.4);
+            transform: translateY(-5px);
+            background: rgba(30, 41, 59, 0.8);
+        }
+
+        .info-card h4 {
+            font-family: 'Outfit', sans-serif;
+            color: #ffffff;
+            font-size: 1.15rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-card p {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            line-height: 1.5;
+        }
+
+        /* Slide Bullet Lists */
+        ul.styled-bullets {
+            list-style: none;
+            margin-top: 10px;
+        }
+
+        ul.styled-bullets li {
+            position: relative;
+            padding-left: 30px;
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+            color: #cbd5e1;
+            line-height: 1.6;
+        }
+
+        ul.styled-bullets li::before {
+            content: "🛡️";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 1rem;
+        }
+
+        /* Interactive Anonymization Demonstration in Slides */
+        .interactive-sandbox-demo {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .badge-demo {
+            background: rgba(212, 175, 55, 0.2);
+            border: 1px solid #d4af37;
+            color: #ffffff;
+            padding: 1px 5px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .interactive-control-btn {
+            background: linear-gradient(135deg, #c5a028 0%, #d4af37 100%);
+            color: #0f172a;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.2s ease;
+            margin-top: 10px;
+        }
+
+        .interactive-control-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(212, 175, 55, 0.4);
+        }
+
+        /* Dynamic Check redactor display */
+        .check-visualizer-container {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .check-mockup {
+            width: 48%;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            background: #e0f2f1;
+            padding: 15px;
+            color: #004d40;
+            position: relative;
+        }
+
+        .check-mockup-header {
+            font-weight: bold;
+            font-size: 0.8rem;
+            border-bottom: 1px solid rgba(0, 77, 64, 0.2);
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+
+        .check-mockup-row {
+            font-size: 0.75rem;
+            margin-bottom: 8px;
+        }
+
+        .check-mockup-block {
+            background: #000000;
+            height: 14px;
+            display: inline-block;
+            border-radius: 2px;
+            vertical-align: middle;
+        }
+
+        /* Controls / Footer */
+        .presentation-footer {
+            height: 60px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            background: rgba(15, 23, 42, 0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            z-index: 10;
+        }
+
+        .footer-logo {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-logo span {
+            color: #d4af37;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .nav-btn:hover {
+            background: rgba(212, 175, 55, 0.2);
+            border-color: #d4af37;
+            color: #d4af37;
+        }
+
+        .nav-btn:active {
+            transform: scale(0.95);
+        }
+
+        .slide-counter {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Instructions Help overlay */
+        .keyboard-hint {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .keyboard-key {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: monospace;
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Logo & Header outside frame -->
+    <div style="text-align: center; margin-bottom: 20px;">
+        <h1 style="font-family: 'Outfit', sans-serif; font-size: 2.2rem; font-weight: 800; background: linear-gradient(135deg, #ffffff 40%, #d4af37 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">🛡️ BOI-Presidio Shield</h1>
+        <p style="color: #d4af37; font-size: 0.8rem; letter-spacing: 3px; font-weight: bold; text-transform: uppercase; margin-top: 5px;">Animated Learning & Presentation Slides</p>
+    </div>
+
+    <!-- Presentation Container -->
+    <div class="presentation-container">
+        <!-- Progress Bar -->
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <!-- Slides Viewport -->
+        <div class="slides-viewport">
+            
+            <!-- Slide 1: Welcome Title -->
+            <div class="slide active" id="slide1">
+                <div class="welcome-layout">
+                    <div class="glowing-shield">🛡️</div>
+                    <h2>BOI-Presidio Shield Suite</h2>
+                    <div class="main-subtitle animate-fade-in delay-1">Privacy & Compliance Gateway</div>
+                    <p class="welcome-desc animate-fade-in delay-2">
+                        An interactive system designed to detect, analyze, and mask sensitive customer data 
+                        (PII) in financial logs, databases, and physical documents using Microsoft Presidio.
+                    </p>
+                    <p style="color: #64748b; font-size: 0.85rem; margin-top: 25px;" class="animate-fade-in delay-3">
+                        Use the <b>Next →</b> button or your keyboard <b>Right Arrow (→)</b> to start the slideshow.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Slide 2: The Core Problem -->
+            <div class="slide" id="slide2">
+                <h2>The Privacy Challenge in Banking</h2>
+                <h3>Why does this software matter?</h3>
+                <div class="grid-cards">
+                    <div class="info-card animate-fade-in delay-1">
+                        <h4>⚠️ 1. Data Sprawl</h4>
+                        <p>Banks generate massive files of system logs, database backups, and customer transcripts. Sensitive details often end up in plain text.</p>
+                    </div>
+                    <div class="info-card animate-fade-in delay-2">
+                        <h4>🔒 2. Privacy Compliance</h4>
+                        <p>Laws like GDPR, HIPAA, and RBI guidelines mandate strict protection of client identities. Failure results in massive financial penalties.</p>
+                    </div>
+                    <div class="info-card animate-fade-in delay-3">
+                        <h4>🤖 3. AI & Chat Leakage</h4>
+                        <p>As banks adopt AI tools, customer service chats are sent to external APIs. Sending plain text names or account numbers violates trust.</p>
+                    </div>
+                </div>
+                <div class="animate-fade-in delay-4" style="margin-top: 30px; padding: 15px; background: rgba(212, 175, 55, 0.05); border-left: 4px solid #d4af37; border-radius: 4px;">
+                    <b>BOI-Presidio Shield</b> acts as a secure, zero-trust gateway, scrubbing all PII before it leaves the internal bank network bounds.
+                </div>
+            </div>
+
+            <!-- Slide 3: Feature 1 - Sandbox -->
+            <div class="slide" id="slide3">
+                <h2>Feature 1: Interactive PII Sandbox</h2>
+                <h3>Sanitizing human logs & chat inputs in real-time</h3>
+                
+                <div style="display: flex; gap: 30px; align-items: center;">
+                    <div style="width: 50%;">
+                        <ul class="styled-bullets">
+                            <li class="animate-fade-in delay-1"><b>Dual Engine Engine:</b> Combines advanced Named Entity Recognition (NER) with fast regular expression checksum logic.</li>
+                            <li class="animate-fade-in delay-2"><b>High-Fidelity Badges:</b> Highlights names, card numbers, and emails with beautiful tags displaying entity types and accuracy scores.</li>
+                            <li class="animate-fade-in delay-3"><b>Flexible Operations:</b> Mask names dynamically, redact cards, or encrypt IDs so transactions can be reversed only by authorized staff.</li>
+                        </ul>
+                    </div>
+                    
+                    <div style="width: 50%;" class="animate-fade-in delay-2">
+                        <div style="font-size: 0.85rem; color: #64748b; margin-bottom: 5px;">Interactive Simulation:</div>
+                        <div class="interactive-sandbox-demo" id="sandboxDemo">
+                            <span id="demoText">Dear BOI Support, my name is Amit Patel. Please assist with my card 4532-1294-8876-0012.</span>
+                        </div>
+                        <button class="interactive-control-btn" id="demoBtn" onclick="toggleDemoSanitize()">⚡ Redact Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: Feature 2 - Bulk Auditor -->
+            <div class="slide" id="slide4">
+                <h2>Feature 2: Bulk Database Auditor</h2>
+                <h3>Assessing privacy risk levels in bulk files</h3>
+                
+                <div class="grid-cards">
+                    <div class="info-card animate-fade-in delay-1" style="grid-column: span 1;">
+                        <h4 style="color:#d4af37;">📊 Automated Audit</h4>
+                        <p>Scans bulk files (CSV/Excel) column by column, assessing if column names or underlying cell patterns contain active PII.</p>
+                    </div>
+                    <div class="info-card animate-fade-in delay-2" style="grid-column: span 1;">
+                        <h4 style="color:#ff4d4d;">⚠️ Risk Dashboards</h4>
+                        <p>Calculates a global <b>Privacy Risk Level</b> (Low, Medium, High) for the database depending on the density of sensitive columns.</p>
+                    </div>
+                    <div class="info-card animate-fade-in delay-3" style="grid-column: span 1;">
+                        <h4 style="color:#2ed573;">💾 One-Click Export</h4>
+                        <p>Permits operators to download clean, masked, compliance-ready CSVs instantly for safe sharing with third parties.</p>
+                    </div>
+                </div>
+
+                <div class="animate-fade-in delay-4" style="margin-top: 25px; display: flex; align-items: center; gap: 15px; background: rgba(30, 41, 59, 0.6); padding: 15px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.05);">
+                    <div style="font-size: 2rem;">⚡</div>
+                    <div>
+                        <b style="color: #ffffff;">How to use:</b> Simply upload any database dump CSV, or click the **"⚡ Load Demo Banking Dataset"** button inside the app to see the compliance reports in action.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: Feature 3 - Check Redaction -->
+            <div class="slide" id="slide5">
+                <h2>Feature 3: Scanned Document Masking</h2>
+                <h3>Scrubbing PII directly on paper checks & invoice images</h3>
+                
+                <div class="check-visualizer-container animate-fade-in delay-2">
+                    <!-- Original Check -->
+                    <div class="check-mockup">
+                        <div class="check-mockup-header">🏦 BANK OF INDIA (UNSAFE ORIGINAL)</div>
+                        <div class="check-mockup-row"><b>PAY TO:</b> Karan Sharma</div>
+                        <div class="check-mockup-row"><b>AMOUNT:</b> Rs. *75,000.00*</div>
+                        <div class="check-mockup-row"><b>A/C NO:</b> 4000 1289 5432 001</div>
+                        <div style="font-size: 0.65rem; color: #ff4d4d; margin-top: 10px;">🔴 Exposing sensitive account number & customer name.</div>
+                    </div>
+                    
+                    <div style="font-size: 1.5rem; color: #d4af37;">➔</div>
+                    
+                    <!-- Redacted Check -->
+                    <div class="check-mockup" style="border-color: #2ed573;">
+                        <div class="check-mockup-header">🏦 BANK OF INDIA (REDACTED COPY)</div>
+                        <div class="check-mockup-row"><b>PAY TO:</b> <div class="check-mockup-block" style="width: 90px;"></div></div>
+                        <div class="check-mockup-row"><b>AMOUNT:</b> Rs. *75,000.00*</div>
+                        <div class="check-mockup-row"><b>A/C NO:</b> <div class="check-mockup-block" style="width: 130px;"></div></div>
+                        <div style="font-size: 0.65rem; color: #2ed573; margin-top: 10px;">🟢 Compliant! PII blacked out using coordinate-based canvas mapping.</div>
+                    </div>
+                </div>
+                
+                <ul class="styled-bullets animate-fade-in delay-3" style="margin-top: 20px;">
+                    <li><b>Spatial Overlay:</b> Combines Optical Character Recognition (OCR) to map out coordinates of characters, drawing black bounding boxes over PII.</li>
+                </ul>
+            </div>
+
+            <!-- Slide 6: Guide for Evaluators -->
+            <div class="slide" id="slide6">
+                <h2>Teacher & Evaluator Learning Guide</h2>
+                <h3>How to learn and teach this software to others</h3>
+                
+                <ul class="styled-bullets">
+                    <li class="animate-fade-in delay-1"><b>Self-Healing Architecture:</b> You don't need manual downloads! Running the app automatically downloads spaCy language files if they are missing.</li>
+                    <li class="animate-fade-in delay-2"><b>Extending Rules:</b> Inside <code>app.py</code>, you can add custom regular expressions to look for bank-specific identifiers (e.g. employee IDs) in less than 5 lines of code.</li>
+                    <li class="animate-fade-in delay-3"><b>Easy Local Access:</b> Run <code>python -m streamlit run app.py</code> in your project directory and it will spin up a local server on port 8501 instantly.</li>
+                </ul>
+                
+                <div class="animate-fade-in delay-4" style="margin-top: 20px; text-align: center;">
+                    <a href="http://localhost:8501" target="_blank" style="display: inline-block; background: linear-gradient(135deg, #c5a028 0%, #d4af37 100%); color:#0f172a; text-decoration: none; padding: 12px 25px; border-radius: 8px; font-weight: bold; box-shadow: 0 4px 15px rgba(212,175,55,0.4); text-transform: uppercase;">⚡ Open Dashboard Live</a>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- Presentation Footer Controls -->
+        <div class="presentation-footer">
+            <div class="footer-logo">
+                🛡️ <span>BOI</span> SHIELD
+            </div>
+            <div class="slide-counter" id="slideCounter">Slide 1 / 6</div>
+            <div class="navigation-buttons">
+                <button class="nav-btn" id="prevBtn" onclick="prevSlide()">← Prev</button>
+                <button class="nav-btn" id="nextBtn" onclick="nextSlide()">Next →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Hints -->
+    <div class="keyboard-hint">
+        💡 Pro-Tip: You can navigate these slides using the <span class="keyboard-key">← Left Arrow</span> and <span class="keyboard-key">→ Right Arrow</span> on your keyboard!
+    </div>
+
+    <!-- Presentation Javascript -->
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        let currentSlideIdx = 0;
+
+        function updateSlidePosition() {
+            // Hide all slides
+            slides.forEach((slide, idx) => {
+                slide.classList.remove('active');
+            });
+            
+            // Activate current
+            slides[currentSlideIdx].classList.add('active');
+            
+            // Progress Bar
+            const progressPct = ((currentSlideIdx + 1) / slides.length) * 100;
+            document.getElementById('progressBar').style.width = `${progressPct}%`;
+            
+            // Counter
+            document.getElementById('slideCounter').innerText = `Slide ${currentSlideIdx + 1} / ${slides.length}`;
+            
+            // Toggle Prev Button
+            document.getElementById('prevBtn').disabled = (currentSlideIdx === 0);
+            if (currentSlideIdx === 0) {
+                document.getElementById('prevBtn').style.opacity = '0.5';
+            } else {
+                document.getElementById('prevBtn').style.opacity = '1';
+            }
+            
+            // Toggle Next text (Change to 'Finish' on last slide)
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentSlideIdx === slides.length - 1) {
+                nextBtn.innerText = 'Launch ⚡';
+            } else {
+                nextBtn.innerText = 'Next →';
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlideIdx < slides.length - 1) {
+                currentSlideIdx++;
+                updateSlidePosition();
+            } else {
+                // If clicked 'Launch' on last slide, open streamlit app
+                window.open('http://localhost:8501', '_blank');
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlideIdx > 0) {
+                currentSlideIdx--;
+                updateSlidePosition();
+            }
+        }
+
+        // Keyboard Arrow Bindings
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // Initialize slideshow
+        updateSlidePosition();
+
+        // Interactive Sandbox simulation toggle
+        let demoRedacted = false;
+        function toggleDemoSanitize() {
+            const textElem = document.getElementById('demoText');
+            const btnElem = document.getElementById('demoBtn');
+            
+            if (!demoRedacted) {
+                textElem.innerHTML = 'Dear BOI Support, my name is <span class="badge-demo">[REDACTED_NAME]</span>. Please assist with my card <span class="badge-demo">****-****-****-0012</span>.';
+                btnElem.innerText = '🔄 Reset Demo';
+                demoRedacted = true;
+            } else {
+                textElem.innerHTML = 'Dear BOI Support, my name is Amit Patel. Please assist with my card 4532-1294-8876-0012.';
+                btnElem.innerText = '⚡ Redact Now';
+                demoRedacted = false;
+            }
+        }
+    </script>
+</body>
+</html>
